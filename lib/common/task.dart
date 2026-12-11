@@ -488,12 +488,15 @@ void _applyRulesAndGroups(
 }
 
 void _applyMesh(Map<dynamic, dynamic> rawConfig, MakeRealProfileState data) {
-  rawConfig.remove('mesh');
   final tailscale = data.tailscale;
   if (!tailscale.enable) {
     return;
   }
-  rawConfig['mesh'] = {'tailscale': tailscale.coreJson()};
+  final mesh = rawConfig['mesh'];
+  rawConfig['mesh'] = {
+    if (mesh is Map) ...mesh,
+    'tailscale': tailscale.coreJson(),
+  };
 }
 
 Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
